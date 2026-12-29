@@ -1,0 +1,4 @@
+*.wav binary
+*.gz binary
+* -text
+*.mcpb binary

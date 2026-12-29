@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M-Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0e131a;--p1:#151b24;--p2:#1b232e;--p3:#232d3a;--ln:#26303d;--ln2:#354255;--ink:#e5e9ef;--mut:#9aa6b6;--amb:#ffb454;--grn:#5fd0a0;--red:#ff6b6b}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 system-ui,"Yu Gothic UI","Hiragino Sans","Noto Sans JP",sans-serif;display:flex;flex-direction:column;overflow:hidden;min-width:900px}
+button,select,input{font:inherit;color:inherit}
+button,select,.btn{background:var(--p2);border:1px solid var(--ln2);border-radius:6px;height:32px;padding:0 11px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+button:hover:not(:disabled),select:hover,.btn:hover{border-color:#5a6c86}
+button[aria-pressed=true]{background:var(--amb);color:#1a1206;border-color:var(--amb);font-weight:600}
+button:disabled{opacity:.38;cursor:default}
+button.main{background:var(--amb);color:#1a1206;border-color:var(--amb);font-weight:700}
+:focus-visible{outline:2px solid var(--amb);outline-offset:1px}
+input[type=text],input[type=number]{background:var(--p1);border:1px solid var(--ln2);border-radius:6px;height:32px;padding:0 9px}
+input[type=range]{accent-color:var(--amb);margin:0;cursor:pointer}
+input[type=checkbox],input[type=radio]{accent-color:var(--amb)}
+label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mut{color:var(--mut)}
+.dl{color:var(--amb);font-weight:700;text-underline-offset:3px}
+header{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--ln)}
+.logo{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.logo img{flex:none;border-radius:6px;display:block}.logo{font-weight:800;font-size:16px;letter-spacing:.01em;margin-right:4px;white-space:nowrap}.logo b{color:var(--amb)}.logo small{font-size:11px;font-weight:600;color:var(--mut)}
+#title{width:220px}.sp{flex:1}
+#bar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--p1);border-bottom:1px solid var(--ln)}
+#bar .grp{display:flex;gap:5px;align-items:center}#bar .grp+.grp{padding-left:12px;border-left:1px solid var(--ln2)}
+#play{width:92px;height:38px;justify-content:center;font-weight:700}#rec{height:38px;font-weight:700}#rec i{width:11px;height:11px;border-radius:50%;background:var(--red)}
+body.recing #rec{background:var(--red);border-color:var(--red);color:#220303}body.recing #rec i{background:#220303;border-radius:2px}
+#pos{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:84px;text-align:right;line-height:1}#pos.cnt{color:var(--red);font-size:16px}
+#sec{font-variant-numeric:tabular-nums;color:var(--mut);min-width:78px}
+#bpm{width:62px}
+#act{display:flex;gap:6px;align-items:center;padding:0 12px;height:38px;border-bottom:1px solid var(--ln)}#act button{height:26px;padding:0 9px}
+#hint{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+#arr{height:46%;min-height:130px;display:flex}
+#heads{width:250px;flex:none;border-right:1px solid var(--ln2);display:flex;flex-direction:column;background:var(--p1)}
+#hTop{height:60px;flex:none;border-bottom:1px solid var(--ln2);display:flex;align-items:center;gap:5px;padding:0 8px}#hTop button{height:28px;padding:0 8px}
+#hClip{flex:1;overflow:hidden}
+.hd{height:48px;border-bottom:1px solid var(--ln);padding:3px 8px 0 12px;position:relative;cursor:pointer}
+.hd::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.hd.on{background:var(--p3)}.hd.off .nm{opacity:.45}
+.hd .r{display:flex;gap:4px;align-items:center}.hd .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.hd button{height:21px;padding:0 6px;font-size:11.5px;border-radius:4px}.hd input[type=range]{flex:1;min-width:0;height:14px}
+.vu{height:3px;background:#0a0e13;border-radius:2px;margin-top:2px;overflow:hidden}.vu i{display:block;height:100%;width:0;background:var(--grn)}
+.view{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;left:0;top:0}.view .scr{position:absolute;inset:0;overflow:auto;touch-action:none}.view .scr:focus-visible{outline-offset:-2px}
+.ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;pointer-events:none;left:-9px;opacity:.9}
+.scr::-webkit-scrollbar{width:12px;height:12px}.scr::-webkit-scrollbar-thumb{background:#3b4a5f;border:3px solid var(--p1);border-radius:6px}.scr::-webkit-scrollbar-track,.scr::-webkit-scrollbar-corner{background:var(--p1)}
+#split{height:7px;flex:none;background:var(--p2);cursor:row-resize;border-block:1px solid var(--ln)}#split:hover,#split:focus{background:var(--amb)}
+#ed{flex:1;min-height:0;display:flex;flex-direction:column}
+#edBar{display:flex;gap:6px 8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--ln);background:var(--p1);flex-wrap:wrap}#edBar .grp{display:flex;gap:4px;align-items:center}
+#edBar button,#edBar select{height:28px;padding:0 9px}.tabs button{border-radius:6px}
+.wh{flex:1 1 0;min-width:0;display:flex;flex-direction:column;overflow:hidden;color:var(--mut);font-size:11.5px;line-height:1.3}.wh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#edName{font-weight:700;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-left:5px solid var(--c);padding-left:8px}
+#edView{display:flex;flex:1;min-height:0}
+#edAudio{flex:1;min-height:0;display:flex}#auCv{flex:1;min-width:0;position:relative;margin:12px 0 12px 12px;background:var(--p1);border-radius:6px;overflow:hidden}#auCv canvas{position:absolute;inset:0}
+#auSide{width:372px;flex:none;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:9px}#auSide .row{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:center}#auSide .bt{display:flex;flex-wrap:wrap;gap:5px}#auSide .bt button{height:28px;padding:0 9px}#auSide h3{margin:4px 0 0;font-size:13px}
+#auEmpty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);padding:20px;font-size:14px;line-height:1.8}
+#mix{flex:1;min-height:0;overflow:auto;display:flex;gap:1px;background:var(--ln);align-items:stretch}
+.st{width:124px;flex:none;background:var(--p1);padding:8px 9px;display:flex;flex-direction:column;gap:5px;border-top:4px solid var(--c);min-height:252px}.st.on{background:var(--p3)}
+.st .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st .k{display:grid;grid-template-columns:34px 1fr;gap:5px;align-items:center;font-size:12px;color:var(--mut)}.st .k input{width:100%;min-width:0;height:15px}
+.st .f{flex:1;min-height:80px;display:flex;gap:9px;justify-content:center}.st .f input{writing-mode:vertical-lr;direction:rtl;height:100%;width:22px}.st .f .vu{width:9px;height:100%;margin:0;display:flex;align-items:flex-end}.st .f .vu i{width:100%;height:0}
+.st .r{display:flex;gap:4px}.st .r button{height:24px;flex:1;justify-content:center;padding:0;font-size:12px}
+#mix .rest{flex:1;background:var(--bg)}
+dialog{background:var(--p1);color:var(--ink);border:1px solid var(--ln2);border-radius:10px;padding:20px 22px;max-width:640px;max-height:88vh;overflow:auto}dialog::backdrop{background:rgba(4,7,11,.66)}
+dialog h2{margin:0 0 10px;font-size:17px}dialog p{margin:6px 0;line-height:1.7}.dbt{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.pick{display:grid;gap:8px;margin-top:12px}.pick button{height:auto;padding:12px 14px;display:block;text-align:left;white-space:normal}.pick b{display:block;font-size:15px}.pick .main span{color:#4a3410;font-weight:400}.pick span{color:var(--mut)}
+.fs{border:0;padding:0;margin:12px 0;display:grid;gap:7px}.fs legend{color:var(--mut);padding:0;margin-bottom:5px}
+progress{width:100%;accent-color:var(--amb)}
+table{border-collapse:collapse;width:100%;margin:8px 0}td{padding:5px 8px 5px 0;border-bottom:1px solid var(--ln);vertical-align:top;line-height:1.6}td:first-child{white-space:nowrap;font-weight:600;padding-right:16px}
+#helpDlg{max-width:780px}#helpDlg h3{margin:16px 0 4px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2c394a;border:1px solid #4d6079;border-radius:8px;padding:10px 16px;z-index:50;white-space:pre-line;max-width:70vw}
+#drop{position:fixed;inset:10px;border:3px dashed var(--amb);border-radius:14px;background:rgba(14,19,26,.86);display:grid;place-items:center;font-size:20px;font-weight:700;z-index:40;pointer-events:none;text-align:center}
+#menu{position:fixed;z-index:30;background:var(--p2);border:1px solid var(--ln2);border-radius:8px;padding:5px;display:grid;box-shadow:0 8px 24px rgba(0,0,0,.45)}#menu button{border:0;justify-content:flex-start;background:none}#menu button:hover{background:var(--p3)}
+</style></head><body>
+<header>
+ <span class="logo"><img src="data:image/png;base64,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" alt="Spiw music" width="36" height="36"><span>M<b>-</b>Studio <small>v/*VER*/</small></span></span><input type="text" id="title" placeholder="曲名" aria-label="曲名" maxlength="60">
+ <button id="bNew">新しい曲</button><button id="bOpen">開く</button><button id="bSave">保存</button><button id="bExp">書き出す</button>
+ <input type="file" id="file" hidden accept=".json,.mmk,.txt,.mid,.midi,audio/*">
+ <span class="sp"></span><span class="mut" id="saved"></span><button id="bLink" aria-pressed="false" title="Claude のデスクトップアプリに、曲作りを頼めるようにする">Claude とつなぐ</button><button id="bHelp">使い方</button>
+</header>
+<div id="bar">
+ <div class="grp"><button id="toTop" title="曲の頭へ(Home)" aria-label="曲の頭へ">⏮</button><button id="play" class="main" title="スペースキー">▶ 再生</button><button id="rec" title="R キー"><i></i><span id="recT">録音</span></button></div>
+ <div class="grp"><span id="pos" title="小節 : 拍">1 : 1</span><span id="sec">0:00 / 0:00</span></div>
+ <div class="grp"><label>テンポ<input type="number" id="bpm" min="40" max="240"></label><label>長さ<input type="number" id="bars" min="1" max="400" style="width:62px">小節</label></div>
+ <div class="grp"><button id="loop" aria-pressed="false" title="上の数字の帯をなぞった範囲をくり返す(L キー)">くり返し</button><button id="click" aria-pressed="false" title="再生中に拍の音を鳴らす">拍の音</button></div>
+ <div class="grp"><button id="undo" title="Ctrl+Z">↶ 戻す</button><button id="redo" title="Ctrl+Y">↷ やり直す</button></div>
+</div>
+<div id="act"><span id="rngT"></span><span id="rngB" class="grp" style="display:flex;gap:5px"><button data-r="copy" title="Ctrl+C">コピー</button><button data-r="paste" title="Ctrl+V">貼り付け</button><button data-r="dup" title="Ctrl+D">次へ複製</button><button data-r="fill">曲の終わりまでくり返す</button><button data-r="del" title="Delete">消す</button></span><span id="hint"></span><label class="mut">横の拡大<input type="range" id="zoomA" min="3" max="60" style="width:110px"></label></div>
+<main>
+ <section id="arr" aria-label="曲全体">
+  <div id="heads"><div id="hTop"><button id="addMidi" title="楽器のトラックを足す">＋ 楽器</button><button id="addDrum">＋ ドラム</button><button id="addAudio">＋ 録音</button></div><div id="hClip"><div id="hList"></div></div></div>
+  <div class="view" id="vA"><canvas></canvas><div class="scr" tabindex="0" aria-label="トラックの並び"><div class="spacer"></div></div><div class="ph"></div></div>
+ </section>
+ <div id="split" role="separator" tabindex="0" aria-label="上下の境目。上下の矢印キーでも動く"></div>
+ <section id="ed" aria-label="編集">
+  <div id="edBar"><span class="grp tabs"><button id="tabE" aria-pressed="true">編集</button><button id="tabM" aria-pressed="false">ミキサー</button></span><span id="edName"></span><span id="edTools" style="display:contents"></span></div>
+  <div id="edView"><div class="view" id="vE"><canvas></canvas><div class="scr" tabindex="0" aria-label="音符の編集"><div class="spacer"></div></div><div class="ph"></div></div></div>
+  <div id="edAudio" hidden><div id="auCv"><canvas></canvas><div id="auEmpty"></div><div class="ph"></div></div><div id="auSide"></div></div>
+  <div id="mix" hidden></div>
+ </section>
+</main>
+<div id="menu" hidden></div><div id="toast" role="status" hidden></div><div id="drop" hidden><div>ここに置くと開きます<br><span class="mut" style="font-size:14px;font-weight:400">M-Maker の曲(.json)、M-Studio の曲、MIDI、音声ファイル</span></div></div>
+<dialog id="startDlg"><h2>どこから始めますか?</h2><div class="pick">
+ <button class="main" data-s="open"><b>M-Maker の曲を開く</b><span>保存した .mmk.json から。コード・ベース・ドラム・メロディ・鼻歌が、別々のトラックに分かれます</span></button>
+ <button data-s="demo"><b>見本の曲でさわってみる</b><span>16 小節のバラード。失敗しても「戻す」で元に戻せます</span></button>
+ <button data-s="new"><b>空の曲から始める</b><span>ピアノ、ベース、ドラムと、録音トラック 3 本</span></button>
+ <button data-s="cont" id="sCont"><b>前回の続き</b><span id="sContT"></span></button></div></dialog>
+<dialog id="barDlg"><form method="dialog"><h2 id="bdT"></h2><fieldset class="fs"><label>コード<input type="text" id="bdC" style="width:180px" placeholder="例:Am または F G" autocomplete="off"></label><span class="mut">半角スペースで区切ると、1 小節に 4 つまで。空にすると、コードなし</span><label id="bdRL"><input type="checkbox" id="bdR">コードとベースの音符も置き直す</label><label>ここから始まる区切り<select id="bdS"></select></label></fieldset><p id="bdE" style="color:var(--red)"></p><div class="dbt"><button value="no" formnovalidate>やめる</button><button class="main" id="bdOk" value="ok">決める</button></div></form></dialog>
+<dialog id="nameDlg"><form method="dialog"><h2>トラックの名前</h2><input type="text" id="nmIn" maxlength="40" style="width:280px" aria-label="トラックの名前"><div class="dbt"><button value="no">やめる</button><button class="main" value="ok">決める</button></div></form></dialog>
+<dialog id="expDlg"><h2>書き出す</h2><fieldset class="fs"><legend>形</legend><label><input type="radio" name="xf" value="mp3" checked>MP3(人に聴かせる)</label><label><input type="radio" name="xf" value="wav">WAV(音のいいまま残す)</label><label><input type="radio" name="xf" value="mid">MIDI(ほかの DAW で続きを作る。録音は入りません)</label></fieldset>
+ <fieldset class="fs" id="xOpt"><legend>中身</legend><label>範囲<select id="xR"><option value="all">曲全体</option><option value="loop">くり返しの範囲だけ</option></select></label><label>トラック<select id="xT"></select></label></fieldset><progress id="xP" max="1" value="0" hidden></progress><p id="xE" style="color:var(--red)"></p><div class="dbt"><button id="xNo">閉じる</button><button class="main" id="xGo">書き出す</button></div></dialog>
+<dialog id="msgDlg"><h2 id="mT"></h2><p id="mB" style="white-space:pre-line"></p><div class="dbt"><button class="main" id="mOk">閉じる</button></div></dialog>
+<dialog id="linkDlg"><form method="dialog"><h2>Claude とつなぐ</h2><p>つなぐと、この曲を Claude に読んでもらい、「サビのドラムを盛り上げて」のように頼めます。変えた所は、いつでも「戻す」で戻せます。</p>
+ <table><tr><td>1</td><td>Claude のデスクトップアプリに、拡張機能「M-Studio」を入れる(初めての 1 回だけ。ファイルと入れ方は、右上の「使い方」にあります)</td></tr><tr><td>2</td><td>Claude に「M-Studio につないで」と頼むと、6 けたの番号が出る</td></tr><tr><td>3</td><td>番号をここに入れる。次からは、ボタンを押すだけでつながります</td></tr></table>
+ <label>番号<input type="text" id="lkC" inputmode="numeric" autocomplete="off" maxlength="12" style="width:130px;font-size:18px;letter-spacing:.12em"></label><p id="lkE" style="color:var(--red)" role="alert"></p><p class="mut">Claude に伝わるのは、曲名・コード・音符・トラックの設定です。録音した音は送りません。</p><div class="dbt"><button type="button" id="lkNo">やめる</button><button class="main" id="lkGo">つなぐ</button></div></form></dialog>
+<dialog id="helpDlg"><h2>使い方 <small class="mut" style="font-size:12px;font-weight:600">M-Studio v/*VER*/</small></h2>
+ <h3>流れ</h3><p>1. M-Maker で作った曲を開く　2. 下の画面で音符やドラムを直す　3. 録音トラックに歌や楽器を重ねる　4. 「ミキサー」で音量や響きを整える　5. 書き出す</p>
+ <h3>上の画面(曲全体)</h3><table><tr><td>数字の帯</td><td>クリックで、そこから再生。横になぞると、くり返す範囲になります</td></tr><tr><td>区切りの帯</td><td>クリックで移動、ダブルクリックでその区切りをくり返し</td></tr><tr><td>コードの帯</td><td>クリックでコードや区切りの名前を変えられます</td></tr><tr><td>楽器・ドラムの段</td><td>横になぞって小節を選ぶと、コピー・複製・消すができます</td></tr><tr><td>録音の段</td><td>録音をつかんで動かす、両端を引いて長さを変える、上の角の丸を引いてフェード。Alt を押しながら動かすと、拍に吸い付きません</td></tr></table>
+ <h3>下の画面(音符)</h3><table><tr><td>書く</td><td>空いた所をクリックで足す。そのまま右へ引くと長くなる。音符をつかんで動かす。右端を引くと長さが変わる。右クリックかダブルクリックで消える</td></tr><tr><td>選ぶ</td><td>囲んでまとめて選ぶ。ドラムは、選んでから「強く」「弱く」で強さが変わります(「書く」のときも、Ctrl を押しながらなぞると選べます)</td></tr><tr><td>光っている行</td><td>その小節のコードに入っている音。迷ったら、ここに置くとなじみます</td></tr><tr><td>下の棒</td><td>音の強さ。上下になぞって変えます</td></tr></table>
+ <h3>録音</h3><p>録りたい小節へ移動して「録音」を押すと、1 小節のカウントのあとに始まります。イヤホンをつけると、伴奏がマイクに入らず、きれいに録れます。同じ所をもう一度録ると、前の録音と置き換わります(「戻す」で戻せます)。1 小節目より前から歌い出す曲は、録音のあとで左端を左へ引くと、カウント中の声も出てきます。そのときは、曲の頭に 1 小節の空きが必要です。</p><p>ギターなどをオーディオインターフェースにつないだときは、録音トラックを選び、「マイク」でその機材を選びます。自分の音は、機材のダイレクトモニターで聴くのがいちばん遅れません。ない機材では「自分の音を返す」をオンにします(少し遅れて聞こえます)。</p>
+ <h3>Claude とつなぐ</h3><p>Claude のデスクトップアプリに、曲作りを頼めるようになります。初めての 1 回だけ、拡張機能を入れます。</p><p><a class="dl" download="m-studio.mcpb" href="data:application/octet-stream;base64,/*MCPB*/">拡張機能(m-studio.mcpb)をダウンロード</a></p><p>1. ダウンロードしたファイルを右クリックして「プログラムから開く」→「Claude」を選び、「インストール」を押す(Claude が一覧にないときは、Claude の「設定」→「デスクトップアプリ」→ 拡張機能の「管理」→「詳細設定」→「拡張機能をインストール…」で選ぶ)　2. Claude に「M-Studio につないで」と頼む　3. 出てきた番号を、右上の「Claude とつなぐ」に入れる</p>
+ <h3>キー操作</h3><table><tr><td>スペース / R / Home / L</td><td>再生・停止 / 録音 / 曲の頭へ / くり返し</td></tr><tr><td>Ctrl + Z / Y</td><td>戻す / やり直す</td></tr><tr><td>Ctrl + C / V / D / A</td><td>コピー / 貼り付け / 複製 / 全部選ぶ</td></tr><tr><td>↑ ↓ ← →</td><td>選んだ音符を動かす(Shift + ↑ ↓ で 1 オクターブ)</td></tr><tr><td>S / Delete</td><td>録音を今の位置で分ける / 選んだものを消す</td></tr><tr><td>ホイール</td><td>ドラムの編集画面では左右に動く(Shift を押しながらで上下)。楽器の編集画面では上下に動く(Shift を押しながらで左右)</td></tr><tr><td>Ctrl + ホイール</td><td>横に拡大・縮小</td></tr></table>
+ <p class="mut">楽器の音:TimGM6mb.sf2(GPL-2)、MP3 作成:lamejs(LGPL-3.0)</p><div class="dbt"><button class="main" id="hOk">閉じる</button></div></dialog>
+<script type="application/octet-stream" id="sfData">/*SF*/</script>
+/*LIBS*/
+</body></html>

@@ -1,0 +1,90 @@
+{
+  "manifest_version": "0.3",
+  "name": "m-studio",
+  "display_name": "M-Studio",
+  "version": "0.1.0",
+  "description": "ブラウザで開いている M-Studio の曲を、Claude と一緒に作る・直す",
+  "long_description": "M-Studio の画面で「Claude とつなぐ」を押すと、コード・メロディ・ベース・ドラムなどを Claude に頼んで書いてもらえます。やり取りはこのパソコンの中(127.0.0.1)だけで行い、Claude が読んだ曲の内容は会話に入ります。録音した音は送りません。",
+  "author": {
+    "name": "Spiw"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {}
+    }
+  },
+  "tools": [
+    {
+      "name": "connect",
+      "description": "M-Studio とつながっているかを確かめる。つながっていなければ、ユーザーが M-Studio に入れる 6 けたの番号を返す。"
+    },
+    {
+      "name": "get_song",
+      "description": "今開いている曲の全体:曲名、テンポ、キー、拍子、小節数、区切り、小節ごとのコード、トラックの一覧、ユーザーが今選んでいる場所(「ここ」「この小節」はこれを指す)。作業の最初に必ず呼"
+    },
+    {
+      "name": "get_notes",
+      "description": "1 つのトラックの音符を小節ごとに読む。楽器は {\"5\":[[\"C4\",0,1,100],…]}(音名, 小節内の拍(0 から), 長さ(拍), 強さ)。ドラムは 1 文字 = 1"
+    },
+    {
+      "name": "write_notes",
+      "description": "楽器トラックの指定した小節に音符を書く。get_notes と同じ形。mode=replace はその小節の元の音符を消してから書く、add は重ねる。小節をまたぐ長い音もよい。"
+    },
+    {
+      "name": "write_drums",
+      "description": "ドラムトラックの指定した小節に、型の名前(style)か、文字の型(pattern)で書く。区切りごとに変えられる。"
+    },
+    {
+      "name": "set_chords",
+      "description": "bar 小節目から順にコードを入れる。1 要素 = 1 小節。\"F G\" のように空白で区切ると 1 小節に 4 つまで、\"\" はコードなし。update_tracks が tru"
+    },
+    {
+      "name": "set_sections",
+      "description": "イントロ、Aメロ、サビなどの区切りを、曲全体ぶんまとめて書き直す。重ならないようにする。"
+    },
+    {
+      "name": "set_song",
+      "description": "曲名、テンポ、キー、小節数を変える。小節数を減らすと、後ろの中身は消える。録音はテンポを変えても速さが変わらないので、録音がある曲ではユーザーに確かめてから。"
+    },
+    {
+      "name": "add_track",
+      "description": "楽器かドラムのトラックを足す。"
+    },
+    {
+      "name": "set_track",
+      "description": "名前、音色、音量、左右、響きなどを変える。"
+    },
+    {
+      "name": "delete_track",
+      "description": "楽器かドラムのトラックを消す(録音トラックは消せない)。ユーザーが頼んだときだけ使う。"
+    },
+    {
+      "name": "copy_bars",
+      "description": "トラックの小節を別の場所へ写す。写し先は置き換わる。times でくり返す。"
+    },
+    {
+      "name": "transform_notes",
+      "description": "指定した小節の音符を、移調・強さ・位置・そろえでまとめて変える。"
+    },
+    {
+      "name": "undo",
+      "description": "Claude が入れた変更を、新しいものから戻す。そのあとにユーザーが手で直していたら戻さない。"
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "win32",
+      "darwin"
+    ],
+    "runtimes": {
+      "node": ">=18"
+    }
+  },
+  "license": "MIT"
+}
