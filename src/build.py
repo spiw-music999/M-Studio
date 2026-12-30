@@ -2,7 +2,7 @@
 import base64,json,os,re
 H=os.path.dirname(os.path.abspath(__file__))
 R=lambda p:open(os.path.join(H,p),encoding='utf-8').read()
-js='\n'.join(["const $=id=>document.getElementById(id);",R('mm.js'),R('sf.js'),R('recparts.js'),R('engine.js'),R('app.js'),R('link.js')])
+js='\n'.join(["const $=id=>document.getElementById(id);",R('mm.js'),R('sf.js'),R('recparts.js'),R('engine.js'),R('app.js'),R('form.js'),R('link.js')])
 lame=R('lamejs.iife.js')
 assert '</script' not in js and '</script' not in lame
 demo=json.dumps(json.loads(R('demo.json')),ensure_ascii=False)

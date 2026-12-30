@@ -27,12 +27,16 @@ function newGraph(c,dest){exclu={};const g={c,tr:{},src:[],out:c.createGain(),re
 const irm={};function resampleIr(c){const sr=c.sampleRate;if(irm[sr])return irm[sr];const a=irBuf(c),n=Math.floor(a.length*sr/48000),b=c.createBuffer(2,n,sr);for(let k=0;k<2;k++){const x=a.getChannelData(k),y=b.getChannelData(k);for(let i=0;i<n;i++){const p=i*48000/sr,j=p|0,f=p-j;y[i]=x[j]*(1-f)+(x[j+1]||0)*f}}return irm[sr]=b}
 const masterGain=()=>Math.pow((P?P.master:80)/80,2)*.9;
 const VG=v=>Math.pow(v/80,2); // つまみ 80 で元の大きさ
+const clG=c=>VG(c.gain??80)*(c.nz||1); // 録音 1 つの大きさ(ノーマライズこみ)
 const heard=t=>P.tracks.some(q=>q.solo)?!!t.solo:!t.off;
 const tGain=t=>heard(t)?VG(t.vol)*(t.kind==='audio'?1:1.0):0;
-function chain(g,t){let q=g.tr[t.id];if(q)return q;const c=g.c;q=g.tr[t.id]={in:c.createGain(),lo:c.createBiquadFilter(),hi:c.createBiquadFilter(),vol:c.createGain(),pan:c.createStereoPanner(),send:c.createGain(),an:c.createAnalyser()};
+function chain(g,t){let q=g.tr[t.id];if(q)return q;const c=g.c;q=g.tr[t.id]={in:c.createGain(),hp:c.createBiquadFilter(),cp:null,lo:c.createBiquadFilter(),hi:c.createBiquadFilter(),vol:c.createGain(),pan:c.createStereoPanner(),send:c.createGain(),an:c.createAnalyser()};
   q.lo.type='lowshelf';q.lo.frequency.value=220;q.hi.type='highshelf';q.hi.frequency.value=4500;q.an.fftSize=1024;
-  q.in.connect(q.lo).connect(q.hi).connect(q.vol).connect(q.pan).connect(g.out);q.pan.connect(q.send).connect(g.rev);q.pan.connect(q.an);setMix(q,t,0);return q}
-function setMix(q,t,at){const s=(p,v)=>at?p.setTargetAtTime(v,at,.02):p.value=v;s(q.lo.gain,t.lo||0);s(q.hi.gain,t.hi||0);s(q.vol.gain,tGain(t));s(q.pan.pan,(t.pan||0)/50);s(q.send.gain,Math.pow((t.rev||0)/100,1.6)*1.3)}
+  q.hp.type='highpass';q.hp.frequency.value=10;q.hp.Q.value=.6;q.in.connect(q.lo);q.lo.connect(q.hi).connect(q.vol).connect(q.pan).connect(g.out);q.pan.connect(q.send).connect(g.rev);q.pan.connect(q.an);setMix(q,t,0);return q}
+/* 録音だけ:低い雑音を切る(cut)→ コンプ(comp 0〜100)。使わないときは通さない */
+function route(q,t){const w=t.kind==='audio'?(t.cut?1:0)+(t.comp>0?2:0):0;if(q.w===w||(!w&&q.w==null))return;q.w=w;q.in.disconnect();q.hp.disconnect();if(q.cp)q.cp.disconnect();let p=q.in;if(w&1){q.hp.frequency.value=85;p=p.connect(q.hp)}if(w&2){if(!q.cp){q.cp=q.in.context.createDynamicsCompressor();q.cp.knee.value=10;q.cp.attack.value=.006;q.cp.release.value=.16}p=p.connect(q.cp)}p.connect(q.lo)}
+const CPL=.006; // コンプの中で遅れる時間(秒)
+function setMix(q,t,at){route(q,t);if(q.cp&&t.comp>0){const k=t.comp/100,o=(p,v)=>at?p.setTargetAtTime(v,at,.02):p.value=v;o(q.cp.threshold,-12-24*k);o(q.cp.ratio,1.6+3.4*k)}const s=(p,v)=>at?p.setTargetAtTime(v,at,.02):p.value=v;s(q.lo.gain,t.lo||0);s(q.hi.gain,t.hi||0);s(q.vol.gain,tGain(t));s(q.pan.pan,(t.pan||0)/50);s(q.send.gain,Math.pow((t.rev||0)/100,1.6)*1.3)}
 function applyMix(){if(!ctx)return;for(const t of P.tracks)if(G.tr[t.id])setMix(G.tr[t.id],t,ctx.currentTime);G.out.gain.setTargetAtTime(masterGain(),ctx.currentTime,.02)}
 
 /* --- 音符を鳴らす順に並べた表(トラックの notes を作り直すたびに更新) --- */
@@ -49,7 +53,7 @@ function sched(g,a,b,T,o={}){
     if(t.kind==='audio'){if(o.rec!==t.id)for(const c of t.clips)if(c.at>=a-1e-7&&c.at<b-1e-7)playClip(g,t,c,T(c.at),0,o.lim)}
     else{const l=evs(t);for(let i=lower(l,a);i<l.length&&l[i][0]<b-1e-7;i++){const n=l[i][1],at=T(l[i][0]);if(o.late&&at<o.late)continue;let d=b2s(l[i][0]+n[2])-b2s(l[i][0]);if(o.lim)d=Math.min(d,Math.max(.03,o.lim-at));noteOut(g,t,n,at,d)}}}}
 function playClip(g,t,c,at,skip,lim){const A=AUD[c.src];if(!A||!A.buf)return;let dur=c.dur-skip;if(lim)dur=Math.min(dur,lim-at);if(dur<=.005)return;
-  const s=g.c.createBufferSource(),e=g.c.createGain(),fi=Math.max(.004,c.fi||0),fo=Math.max(.004,c.fo||0),gn=VG(c.gain??80),f=x=>Math.max(0,Math.min(1,x/fi,(c.dur-x)/fo))*gn;
+  if(t.comp>0)at=Math.max(g.c.currentTime,at-CPL);const s=g.c.createBufferSource(),e=g.c.createGain(),fi=Math.max(.004,c.fi||0),fo=Math.max(.004,c.fo||0),gn=clG(c),f=x=>Math.max(0,Math.min(1,x/fi,(c.dur-x)/fo))*gn;
   s.buffer=A.buf;s.connect(e).connect(chain(g,t).in);e.gain.setValueAtTime(f(skip),at);
   for(const x of [...new Set([Math.min(fi,c.dur*fi/(fi+fo)),Math.max(c.dur-fo,c.dur*fi/(fi+fo)),c.dur])].sort((a,b)=>a-b))if(x>skip+1e-4)e.gain.linearRampToValueAtTime(f(x),at+x-skip);
   s.start(at,c.off+skip,dur);g.src.push(s);s.onended=()=>{const i=g.src.indexOf(s);if(i>=0)g.src.splice(i,1);try{e.disconnect()}catch(x){}}}
