@@ -51,22 +51,21 @@ function applyForm(){const L=[];for(const r of FR){const q=readProg(r.txt);if(q.
   const bp=bpb(),O=JSON.parse(snap()),keep=new Set(L.flatMap(r=>r.src?Array.from({length:Math.min(r.bars,r.src.n)},(_,i)=>r.src.a+i):[])),same=L.every((r,i)=>r.src&&r.src.a===L.slice(0,i).reduce((a,q)=>a+q.bars,0)&&r.src.n===r.bars)&&N===P.bars;
   // 始まりの小節がなくなる録音は、残る小節から先だけを残す
   for(const t of O.tracks)if(t.clips)t.clips=t.clips.flatMap(c=>{let m=Math.floor(c.at/bp+1e-6);if(m>=O.bars||keep.has(m))return [c];while(m<O.bars&&!keep.has(m))m++;const d=b2s(m*bp)-b2s(c.at);return m<O.bars&&d<c.dur-.05?[{...c,at:m*bp,off:c.off+d,dur:c.dur-d,fi:.01}]:[]});
-  edit('曲の構成',()=>{P.key=key;let at=0;const map=[];for(const r of L){for(let i=0;i<r.bars;i++)map.push(r.src&&i<r.src.n?r.src.a+i:-1);r.at=at;at+=r.bars}
-    if(!same){const sec=O.tracks.map(t=>t.clips&&t.clips.map(c=>c.at));P.bars=N;P.loop=null;P.chords=map.map(m=>m<0?'':O.chords[m]);if(O.tm){let l=1;P.tm=map.map(m=>m<0?l:l=O.tm[Math.min(m,O.tm.length-1)])}
+  let kept=0;edit('曲の構成',()=>{P.key=key;let at=0;const map=[];for(const r of L){for(let i=0;i<r.bars;i++)map.push(r.src&&i<r.src.n?r.src.a+i:-1);r.at=at;at+=r.bars}
+    if(!same){const sec=O.tracks.map(t=>t.clips&&t.clips.map(c=>c.at));P.bars=N;P.loop=null;P.chords=map.map(m=>m<0?'':O.chords[m]);if(O.tm&&O.tm.length){let l=1;P.tm=map.map(m=>m<0?l:l=O.tm[Math.min(m,O.tm.length-1)])}
       P.tracks.forEach((t,k)=>{const o=O.tracks[k];
-        if(t.notes){const by=new Map(),bb=new Map(),g=(M,b,x)=>{const i=Math.floor(b/bp+1e-6);(M.get(i)||M.set(i,[]).get(i)).push(x)};for(const n of o.notes)g(by,n[1],n);for(const q of o.bend||[])g(bb,q[0],q);t.notes=[];t.bend=[];
-          map.forEach((m,i)=>{if(m<0)return;const d=(i-m)*bp;let run=1;while(map[i+run]===m+run)run++;const lim=i+run<N&&m+run<O.bars?(i+run)*bp:N*bp;for(const n of by.get(m)||[]){const s=r4(n[1]+d);t.notes.push([n[0],s,r4(Math.max(.03,Math.min(n[2],lim-s))),...n.slice(3)])}for(const q of bb.get(m)||[])t.bend.push([r4(q[0]+d),q[1]])})}
+        if(t.notes)remapNotes(o,t,map,O.bars,bp);
         else{t.clips=[];for(const c of o.clips){const m=Math.min(O.bars-1,Math.floor(c.at/bp+1e-6));let f=true;map.forEach((x,i)=>{if(x===m){t.clips.push({...c,id:f?c.id:uid(),at:r4(c.at+(i-m)*bp)});f=false}})}}})}
     P.sections=L.filter(r=>r.name).map(r=>({name:r.name.slice(0,20),bar:r.at+1,bars:r.bars}));
     // コードと、コード・ベースの音
     const want=P.chords.slice();for(const r of L){const q=r.ch||readProg(r.txt).l;for(let i=r.ch?0:r.src.n;i<r.bars;i++)want[r.at+i]=q.length?q[i%q.length]:''}
     const re=mk1;if(mk1&&want.some(Boolean)){const need=[['keys','コード',0,60,'whole'],['bass','ベース',33,70,'quarter']];for(const [role,name,prog,vol,rhy] of need){if(P.tracks.some(t=>t.role===role&&t.notes.length))continue;let t=P.tracks.find(t=>t.role===role)||(role==='keys'?P.tracks.find(t=>t.kind==='midi'&&!t.role&&!t.notes.length):null);
         if(!t){t=mk('midi',{name,prog,vol});let i=P.tracks.findIndex(q=>q.kind!=='midi');P.tracks.splice(i<0?P.tracks.length:i,0,t)}t.role=role;t.rhy=t.rhy||rhy;let pv=null;t.notes=want.flatMap((c,i)=>{const q=MM.chordNotes(c,bp,t.rhy,t.rhy,pv);pv=q.prev||pv;return q[role].map(n=>[n[0],r4(n[1]+i*bp),n[2],n[3]])});t._n=1}}
-    const fresh=P.tracks.filter(t=>t._n);for(const t of fresh)t.role0=t.role,delete t.role;want.forEach((c,i)=>putChord(i,c,re||(!i&&L[0].cnt)));for(const t of fresh){t.role=t.role0;delete t.role0;delete t._n}
+    const fresh=P.tracks.filter(t=>t._n);for(const t of fresh)t.role0=t.role,delete t.role;want.forEach((c,i)=>{const f=!i&&L[0].cnt;if(putChord(i,c,re||f,!f))kept++});for(const t of fresh){t.role=t.role0;delete t.role0;delete t._n}
     for(const r of L)if(r.cnt&&!r.src){let t=P.tracks.find(t=>t.kind==='drum');if(!t){t=mk('drum',{name:'ドラム'});const i=P.tracks.findIndex(q=>q.kind==='audio');P.tracks.splice(i<0?P.tracks.length:i,0,t)}for(let b=r.at*bp;b<(r.at+r.bars)*bp;b++)t.notes=t.notes.concat([[MM.DRUMS.hh.m,b,.25,(b-r.at*bp)%bp?96:120]])}
     if(dr){const t=P.tracks.find(t=>t.kind==='drum'&&t.id===TR)||P.tracks.find(t=>t.kind==='drum'),has=new Set(t.notes.map(n=>Math.floor(n[1]/bp+1e-6))),was=O.tracks.some(q=>q.id===t.id&&q.notes.length);let k=0;L.forEach((r,j)=>{for(let i=0;i<r.bars;i++){const b=r.at+i;if(has.has(b)||r.cnt)continue;t.notes=t.notes.concat(MM.drumNotes({style:dr,int:/サビ/.test(r.name)?'loud':'normal',fill:0},P.ts,b,b+1,N,r.at));if(i===r.bars-1&&j<L.length-1)putFill(t,b,'t1');k++}});if(k){t.style=dr;if(!was)t.swing=MM.STYLES[dr].swing}}
     SEL.clear();RNG=null});
-  $('formDlg').close();CUR=clamp(CUR,0,endBeat()-1e-3);if(PL)reseek();toast(fNew?'曲の構成ができました。コードの帯をクリックすると、1 小節ずつ変えられます。':'曲の構成を変えました。「戻す」で元に戻せます。')}
+  $('formDlg').close();CUR=clamp(CUR,0,endBeat()-1e-3);if(PL)reseek();toast(fNew?'曲の構成ができました。コードの帯をクリックすると、1 小節ずつ変えられます。':'曲の構成を変えました。'+(kept?'音符を手で直してある '+kept+' 小節は、音符をそのまま残しました。':'「戻す」で元に戻せます。'))}
 
 /* ========= ドラムのフィル(おかず) =========
  1 文字 = 16 分音符。x 強い、o 弱い、数字 1〜9 はだんだん強く。小節の終わりに合わせて置き、そこにあった音は入れ替える */
