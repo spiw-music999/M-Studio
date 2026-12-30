@@ -113,11 +113,11 @@ table{border-collapse:collapse;width:100%;margin:8px 0}td{padding:5px 8px 5px 0;
 <dialog id="formDlg"><h2>曲の構成</h2><p class="mut" id="fmN">前からあるパートを動かしたり複製したりすると、音符も一緒に動きます。録音は、始まりの位置にあるパートと一緒に動きます。</p>
  <div id="fmT" class="fmr"><span class="mut">よくある形</span><span id="fmTL" class="bt"></span></div>
  <div class="fmr"><label>キー<select id="fmK"></select></label><span class="mut" id="fmKT">歌いやすい高さがわからなければ、このままで大丈夫です</span></div>
- <div class="fmr"><label title="ハイハットを拍の数だけ鳴らす小節です。歌い出しや弾き始めを合わせやすくなります"><input type="checkbox" id="fmCt">曲の先頭に、カウントの小節を入れる</label></div>
+ <div class="fmr"><label title="ハイハットを拍の数だけ鳴らす小節です。歌い出しや弾き始めを合わせやすくなります"><input type="checkbox" id="fmCt">曲の先頭に、カウントの小節を入れる</label><span class="mut" id="fmCtN"></span></div>
  <datalist id="fmNames"></datalist><div id="fmL"></div>
  <div class="fmr"><button type="button" id="fmA">＋ パートを足す</button><span id="fmS" class="mut"></span></div>
  <div id="fmP" class="pal"></div><p class="mut" style="margin:4px 0 0">コードのボタンは、枠が光っているパートに 1 小節ずつ足します。パートより短い進行は、くり返して入ります。1 小節に 2 つ入れるときは「F G | C」のように書きます</p>
- <div class="fmr" style="margin-top:12px"><label><input type="checkbox" id="fmC">コードとベースの音も入れる</label><span id="fmDL"><label><input type="checkbox" id="fmD">空いている小節にドラムを入れる</label> <select id="fmDS" aria-label="ドラムの型"></select></span></div>
+ <div class="fmr" style="margin-top:12px"><label><input type="checkbox" id="fmC">コードとベースの音も入れる</label><span id="fmDL"><label><input type="checkbox" id="fmD">ドラムも入れる(空いている小節だけ)</label> <select id="fmDS" aria-label="ドラムの型"></select></span></div>
  <p id="fmE" style="color:var(--red)" role="alert"></p><div class="dbt"><button type="button" id="fmNo">やめる</button><button type="button" class="main" id="fmOk">決める</button></div></dialog>
 <dialog id="nameDlg"><form method="dialog"><h2>トラックの名前</h2><input type="text" id="nmIn" maxlength="40" style="width:280px" aria-label="トラックの名前"><div class="dbt"><button value="no">やめる</button><button class="main" value="ok">決める</button></div></form></dialog>
 <dialog id="expDlg"><h2>書き出す</h2><fieldset class="fs"><legend>形</legend><label><input type="radio" name="xf" value="mp3" checked>MP3(人に聴かせる)</label><label><input type="radio" name="xf" value="wav">WAV(音のいいまま残す)</label><label><input type="radio" name="xf" value="mid">MIDI(ほかの DAW で続きを作る。録音は入りません)</label></fieldset>
